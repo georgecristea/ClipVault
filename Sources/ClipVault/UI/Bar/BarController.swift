@@ -20,7 +20,7 @@ final class BarController {
     private var askedForAccessibility = false
     /// Keeps a multi-paste alive until it finishes.
     private var sequencePaster: SequentialPaster?
-    private(set) var isVisible = false
+    private(set) var isVisible = false { didSet { model.isBarVisible = isVisible } }
     var openSettings: () -> Void = {}
 
     static let height: CGFloat = 320

@@ -74,17 +74,33 @@ struct BarView: View {
     private var searchBox: some View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            if model.query.isEmpty {
-                Text("Type to search").foregroundStyle(.tertiary)
-            } else {
+            HStack(spacing: 0) {
                 Text(model.query).lineLimit(1)
-                Rectangle().fill(MUKTheme.accent).frame(width: 1.5, height: 15)
+                caret
+                if model.query.isEmpty {
+                    Text("Type to search").foregroundStyle(.tertiary).padding(.leading, 2)
+                }
             }
         }
         .font(.system(size: 13))
         .padding(.horizontal, 10)
         .frame(width: 260, height: 28, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: MUKTheme.rowRadius).fill(Color.primary.opacity(0.08)))
+    }
+
+    /// The bar has no text field (the panel handles the keys), so the caret is drawn. The blink
+    /// restarts with every change, so the caret stays visible while typing.
+    @ViewBuilder private var caret: some View {
+        let bar = Rectangle().fill(MUKTheme.accent).frame(width: 1.5, height: 15)
+        if model.isBarVisible {
+            let start = Date()
+            TimelineView(.periodic(from: start, by: 0.5)) { timeline in
+                let isOn = Int((timeline.date.timeIntervalSince(start) / 0.5).rounded()).isMultiple(of: 2)
+                bar.opacity(isOn ? 1 : 0)
+            }
+        } else {
+            bar
+        }
     }
 
     private func tabButton(_ tab: BarTab, title: String, icon: String) -> some View {

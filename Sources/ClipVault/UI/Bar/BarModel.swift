@@ -14,6 +14,8 @@ final class BarModel: ObservableObject {
     @Published private(set) var pinboards: [Pinboard] = []
     @Published var tab: BarTab = .history
     @Published var query = ""
+    /// Whether the bar is on screen; the caret only blinks while it is.
+    @Published var isBarVisible = false
     /// The focused card.
     @Published var cursor: String?
     /// Cards chosen for pasting; contains the cursor whenever something is shown.
