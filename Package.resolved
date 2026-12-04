@@ -5,8 +5,17 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/georgecristea/MacUtilityKit.git",
       "state" : {
-        "revision" : "52dce7445e0c7b8324e5ebaccbd535676b071a0b",
-        "version" : "0.2.0"
+        "branch" : "main",
+        "revision" : "9a95043c47f5eeedf13b4a34ef7b91d27a13d409"
+      }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle",
+      "state" : {
+        "revision" : "ab7d71291238df6e0492143b120c9b696a35f603",
+        "version" : "2.10.1"
       }
     }
   ],

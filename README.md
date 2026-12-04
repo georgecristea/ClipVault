@@ -73,7 +73,8 @@ Right-click a card to pin it to a pinboard, rename it or delete it.
 ### Download
 
 Get **ClipVault.dmg** from the [latest release](https://github.com/georgecristea/ClipVault/releases/latest)
-and drag ClipVault into Applications.
+and drag ClipVault into Applications. From then on it updates itself: it checks daily and installs new
+versions in the background while the bar is closed (Settings → Install updates automatically).
 
 ### Build from source
 

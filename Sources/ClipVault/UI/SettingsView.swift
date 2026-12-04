@@ -1,5 +1,6 @@
 import AppKit
 import MacUtilityKit
+import MUKUpdater
 import SwiftUI
 
 struct SettingsView: View {
@@ -102,6 +103,10 @@ struct SettingsView: View {
 
                 MUKSettingsRow(title: "Erase history", detail: storage, systemImage: "trash") {
                     Button("Erase…", role: .destructive) { eraseHistory() }
+                }
+
+                if let updater = appState.updater {
+                    MUKUpdateSettings(updater: updater)
                 }
 
                 MUKSettingsRow(title: "Launch at login",
