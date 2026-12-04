@@ -75,13 +75,6 @@ Right-click a card to pin it to a pinboard, rename it or delete it.
 Get **ClipVault.dmg** from the [latest release](https://github.com/georgecristea/ClipVault/releases/latest)
 and drag ClipVault into Applications.
 
-The app isn't notarized by Apple yet, so macOS blocks the first launch. Open it once with
-**System Settings → Privacy & Security → Open Anyway**, or run:
-
-```sh
-xattr -dr com.apple.quarantine /Applications/ClipVault.app
-```
-
 ### Build from source
 
 Requires macOS 14 or newer and Xcode 15+ (or the Xcode command line tools).

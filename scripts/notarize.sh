@@ -9,17 +9,17 @@ set -euo pipefail
 #   2. A "Developer ID Application" certificate in your keychain:
 #        Xcode ▸ Settings ▸ Accounts ▸ Manage Certificates ▸ + ▸ Developer ID Application
 #   3. Store notary credentials once (app-specific password from appleid.apple.com):
-#        xcrun notarytool store-credentials ClipVault \
+#        xcrun notarytool store-credentials DeepDive \
 #          --apple-id "you@example.com" --team-id "TEAMID" --password "xxxx-xxxx-xxxx-xxxx"
 #
 # USAGE:
 #   ./scripts/notarize.sh
-#   (overrides) DEV_ID="Developer ID Application: Name (TEAMID)" NOTARY_PROFILE=ClipVault ./scripts/notarize.sh
+#   (overrides) DEV_ID="Developer ID Application: Name (TEAMID)" NOTARY_PROFILE=DeepDive ./scripts/notarize.sh
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP="$ROOT_DIR/dist/ClipVault.app"
 ENTITLEMENTS="$ROOT_DIR/Packaging/ClipVault.entitlements"
-NOTARY_PROFILE="${NOTARY_PROFILE:-ClipVault}"
+NOTARY_PROFILE="${NOTARY_PROFILE:-DeepDive}"
 DEV_ID="${DEV_ID:-}"
 
 if [[ -z "$DEV_ID" ]]; then
