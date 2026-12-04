@@ -6,8 +6,9 @@ set -euo pipefail
 # USAGE:
 #   ./scripts/release.sh v0.1.0
 #
-# Requires the `gh` CLI, authenticated (`gh auth status`). The build is signed with the local
-# certificate (or ad-hoc) and not notarized, so the release notes explain how to get past Gatekeeper.
+# Requires the `gh` CLI, authenticated (`gh auth status`), and the Developer ID setup described in
+# notarize.sh. There is no unsigned fallback on purpose: macOS ties permissions to the signature,
+# so a release signed differently from the last one would lose its users' grants.
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 APP_NAME="ClipVault"
@@ -20,12 +21,26 @@ if [[ -z "$TAG" ]]; then
     exit 1
 fi
 
-# Build the .app and the drag-to-Applications DMG.
-"$ROOT_DIR/scripts/package-app.sh"
-"$ROOT_DIR/scripts/make-dmg.sh"
+# Build, sign with Developer ID, notarize, and make the DMG. Fails without the certificate.
+"$ROOT_DIR/scripts/notarize.sh"
 
 DMG="$ROOT_DIR/dist/$APP_NAME.dmg"
 [[ -f "$DMG" ]] || { echo "No DMG at $DMG" >&2; exit 1; }
+
+# Never publish a DMG that Gatekeeper rejects or whose app can't start.
+CHECK="$(mktemp -d)"
+hdiutil attach -nobrowse -readonly -mountpoint "$CHECK/mnt" "$DMG" >/dev/null
+trap 'hdiutil detach "$CHECK/mnt" >/dev/null 2>&1 || true; rm -rf "$CHECK"' EXIT
+APP="$CHECK/mnt/$APP_NAME.app"
+spctl --assess --type execute "$APP" || { echo "Gatekeeper rejects the app; not releasing." >&2; exit 1; }
+"$APP/Contents/MacOS/$APP_NAME" >/dev/null 2>&1 &
+LAUNCH=$!
+sleep 3
+if ! kill -0 "$LAUNCH" 2>/dev/null; then
+    echo "The app in the DMG exits right after launch; not releasing." >&2
+    exit 1
+fi
+kill "$LAUNCH" 2>/dev/null || true
 
 VERSION="${TAG#v}"
 NOTES="$(cat <<EOF
@@ -35,12 +50,6 @@ Press **⇧⌘V** to open the bar. To paste straight into the app you are using,
 **Accessibility**: open Settings (gear in the bar) → **Grant…** and switch ClipVault on. Without
 it, picking a clip copies it and you press ⌘V yourself.
 
-This build is not notarized by Apple yet, so macOS blocks the first launch. Open it once with
-**System Settings → Privacy & Security → Open Anyway**, or run:
-
-\`\`\`sh
-xattr -dr com.apple.quarantine /Applications/$APP_NAME.app
-\`\`\`
 EOF
 )"
 

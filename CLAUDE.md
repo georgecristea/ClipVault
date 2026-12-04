@@ -33,9 +33,10 @@ swift test                  # unit tests
 ./scripts/install.sh        # package, install to /Applications, relaunch — use after every change
 ```
 
-Always run the app from `/Applications`. Packaging signs with the "Local Code Signing" certificate
-when present (`./scripts/setup-signing.sh` creates it once per Mac), so the Accessibility grant survives
-rebuilds. To see the bar without a key press: post the distributed notification
+Always run the app from `/Applications`. Packaging signs with the Developer ID certificate when
+present (Deepdive Solna AB, team `YB7T84U6VS`), otherwise the "Local Code Signing" certificate
+(`./scripts/setup-signing.sh`), so the Accessibility grant survives rebuilds. Releases are Developer ID
+only and notarized (`scripts/release.sh` runs `scripts/notarize.sh`). To see the bar without a key press: post the distributed notification
 `com.georgecristea.ClipVault.toggleBar`. `--demo --snapshot out.png` renders the bar for the README.
 
 ## Gotchas learned the hard way
