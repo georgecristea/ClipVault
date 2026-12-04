@@ -54,6 +54,18 @@ if [[ -f "$ICON_SRC" ]]; then
     cp "$ICON_SRC" "$RESOURCES_DIR/ClipVault.icns"
 fi
 
+# Sparkle (self-updates) lives in Contents/Frameworks. Its XPC services are only needed by sandboxed
+# apps, and Sparkle's documentation allows removing them otherwise.
+if [[ -d "$(dirname "$BINARY_PATH")/Sparkle.framework" ]]; then
+    mkdir -p "$CONTENTS_DIR/Frameworks"
+    ditto "$(dirname "$BINARY_PATH")/Sparkle.framework" "$CONTENTS_DIR/Frameworks/Sparkle.framework"
+    rm -rf "$CONTENTS_DIR/Frameworks/Sparkle.framework/Versions/B/XPCServices" \
+        "$CONTENTS_DIR/Frameworks/Sparkle.framework/XPCServices"
+    if ! otool -l "$MACOS_DIR/$APP_NAME" | grep -q "@executable_path/../Frameworks"; then
+        install_name_tool -add_rpath "@executable_path/../Frameworks" "$MACOS_DIR/$APP_NAME"
+    fi
+fi
+
 # Base signature. Honors CODE_SIGN_IDENTITY (set by notarize.sh for a Developer ID build).
 # Otherwise prefers the local self-signed "Local Code Signing" certificate (run
 # ./scripts/setup-signing.sh once to create it): it never changes, so the Accessibility grant
@@ -86,7 +98,7 @@ if command -v codesign >/dev/null 2>&1; then
         echo "Accessibility grant on every rebuild. Run ./scripts/setup-signing.sh once." >&2
     fi
     echo "Signing with: $SIGN_IDENTITY"
-    codesign --force --deep --sign "$SIGN_IDENTITY" "$APP_DIR" >/dev/null
+    "$ROOT_DIR/scripts/sign-app.sh" "$APP_DIR" "$SIGN_IDENTITY" "$ROOT_DIR/Packaging/ClipVault.entitlements"
 fi
 
 mkdir -p "$BUILD_ARTIFACT_DIR"

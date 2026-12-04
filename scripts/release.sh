@@ -43,6 +43,14 @@ fi
 kill "$LAUNCH" 2>/dev/null || true
 
 VERSION="${TAG#v}"
+
+# Self-update: the stapled app as a zip, plus the feed the installed apps read from
+# releases/latest/download/appcast.xml.
+UPDATE_ZIP="$ROOT_DIR/dist/$APP_NAME-$VERSION.zip"
+rm -f "$UPDATE_ZIP"
+ditto -c -k --keepParent "$ROOT_DIR/dist/$APP_NAME.app" "$UPDATE_ZIP"
+"$ROOT_DIR/scripts/make-appcast.sh" "$UPDATE_ZIP" \
+    "https://github.com/$REPO/releases/download/$TAG/$APP_NAME-$VERSION.zip"
 NOTES="$(cat <<EOF
 **Install:** download **$APP_NAME.dmg**, open it, and drag $APP_NAME into Applications.
 
@@ -53,7 +61,7 @@ it, picking a clip copies it and you press ⌘V yourself.
 EOF
 )"
 
-gh release create "$TAG" "$DMG" \
+gh release create "$TAG" "$DMG" "$UPDATE_ZIP" "$ROOT_DIR/dist/appcast.xml" \
     --repo "$REPO" \
     --title "$APP_NAME $VERSION" \
     --notes "$NOTES" \

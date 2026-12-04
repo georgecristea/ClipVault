@@ -1,5 +1,6 @@
 import AppKit
 import MacUtilityKit
+import MUKUpdater
 import SwiftUI
 
 /// Screens of the settings window.
@@ -21,6 +22,8 @@ final class AppState: ObservableObject {
     let store: ClipStore
     /// Called after the history changes (a new copy, a deletion, a pin…).
     var onHistoryChanged: (() -> Void)?
+    /// ClipVault's own self-updates.
+    var updater: MUKUpdater?
 
     private var monitor: ClipboardMonitor?
 

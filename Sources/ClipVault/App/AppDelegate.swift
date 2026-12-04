@@ -1,5 +1,6 @@
 import AppKit
 import MacUtilityKit
+import MUKUpdater
 import SwiftUI
 
 @MainActor
@@ -53,6 +54,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.hotKey = hotKey
         self.settingsWindow = settingsWindow
         statusBarController = statusBar
+        // Installs a downloaded update only while the bar is closed.
+        state.updater = MUKUpdater(isIdle: { [weak bar] in !(bar?.isVisible ?? false) })
 
         // Automation hook (scripts, screenshots): toggle the bar without a key press.
         DistributedNotificationCenter.default().addObserver(
