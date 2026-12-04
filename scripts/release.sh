@@ -33,6 +33,7 @@ hdiutil attach -nobrowse -readonly -mountpoint "$CHECK/mnt" "$DMG" >/dev/null
 trap 'hdiutil detach "$CHECK/mnt" >/dev/null 2>&1 || true; rm -rf "$CHECK"' EXIT
 APP="$CHECK/mnt/$APP_NAME.app"
 spctl --assess --type execute "$APP" || { echo "Gatekeeper rejects the app; not releasing." >&2; exit 1; }
+syspolicy_check distribution "$APP" || { echo "The app fails Apple's distribution check; not releasing." >&2; exit 1; }
 "$APP/Contents/MacOS/$APP_NAME" >/dev/null 2>&1 &
 LAUNCH=$!
 sleep 3

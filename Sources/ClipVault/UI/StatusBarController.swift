@@ -28,34 +28,45 @@ final class StatusBarController: NSObject, NSMenuDelegate {
         statusItem.button?.image = Self.statusImage(paused: appState.settings.isCapturePaused)
     }
 
-    /// The ClipVault clipboard glyph, with a small pause badge while capture is paused, so the
-    /// icon stays recognisable in both states.
+    /// Brand sky blue on a dark menu bar; the theme's deeper blue, darkened for contrast, on a light one.
+    private static let blue = NSColor(name: nil) { appearance in
+        if appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua {
+            return NSColor(MUKTheme.brand.accentSecondary)
+        }
+        let accent = NSColor(MUKTheme.brand.accent)
+        return accent.blended(withFraction: 0.35, of: .black) ?? accent
+    }
+
+    /// The ClipVault clipboard glyph in brand blue (instead of a template image, so it is easy to spot),
+    /// with a small pause badge while capture is paused, so the icon stays recognisable in both states.
     static func statusImage(paused: Bool) -> NSImage {
         let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
         let base = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: nil)?
             .withSymbolConfiguration(config) ?? NSImage(size: NSSize(width: 18, height: 18))
-        guard paused else {
-            base.isTemplate = true
-            base.accessibilityDescription = "ClipVault"
-            return base
-        }
         let badgeConfig = NSImage.SymbolConfiguration(pointSize: 8, weight: .bold)
         let badge = NSImage(systemSymbolName: "pause.circle.fill", accessibilityDescription: nil)?.withSymbolConfiguration(badgeConfig)
         let image = NSImage(size: base.size, flipped: false) { rect in
+            // An isolated layer, so clearing and tinting only touch the glyph, not the menu bar behind it.
+            guard let context = NSGraphicsContext.current else { return false }
+            context.cgContext.beginTransparencyLayer(auxiliaryInfo: nil)
             base.draw(in: rect)
-            if let badge {
+            if paused, let badge {
                 let size = badge.size
                 let frame = NSRect(x: rect.maxX - size.width, y: rect.minY, width: size.width, height: size.height)
                 // Clear a ring around the badge so it reads against the glyph.
-                NSGraphicsContext.current?.compositingOperation = .clear
+                context.compositingOperation = .clear
                 NSBezierPath(ovalIn: frame.insetBy(dx: -1, dy: -1)).fill()
-                NSGraphicsContext.current?.compositingOperation = .sourceOver
+                context.compositingOperation = .sourceOver
                 badge.draw(in: frame)
             }
+            blue.set()
+            rect.fill(using: .sourceAtop)
+            context.cgContext.endTransparencyLayer()
             return true
         }
-        image.isTemplate = true
-        image.accessibilityDescription = "ClipVault (capture paused)"
+        image.isTemplate = false
+        image.cacheMode = .never // Redraw when the menu bar switches between light and dark.
+        image.accessibilityDescription = paused ? "ClipVault (capture paused)" : "ClipVault"
         return image
     }
 
